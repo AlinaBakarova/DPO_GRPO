@@ -1,5 +1,7 @@
 # ДЗ 4. DPO и GRPO на Qwen3.5-0.8B
 
+Иванова Анна Сергеевна, группа Б01-000.
+
 [Условие и исходный score.py](https://github.com/Dustin-RS/LLM_MIPT/tree/mipt_26f/homeworks/hw04_dpo_grpo)
 
 ## Запуск
