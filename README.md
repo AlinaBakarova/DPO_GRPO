@@ -1,1 +1,46 @@
-# DPO_GRPO
+# ДЗ 4. DPO и GRPO на Qwen3.5-0.8B
+
+[Условие и исходный score.py](https://github.com/Dustin-RS/LLM_MIPT/tree/mipt_26f/homeworks/hw04_dpo_grpo)
+
+## Запуск
+
+Выполнять из корня репозитория в Colab с одной T4. После установки перезапустить сеанс Python, если в нём уже импортировались библиотеки. Нужен доступ к Hugging Face для загрузки Qwen/Qwen3.5-0.8B.
+
+```bash
+python -m pip install -r requirements.txt
+mkdir -p data
+for split in train dev test_inputs; do
+  curl -fsSL "https://raw.githubusercontent.com/Dustin-RS/LLM_MIPT/mipt_26f/homeworks/hw04_dpo_grpo/data/$split.jsonl" -o "data/$split.jsonl"
+done
+```
+
+Базовая модель, сбор пар, DPO и абляция по β на тех же парах:
+
+```bash
+python evaluate.py base
+python train.py pairs
+python train.py dpo
+python evaluate.py dpo
+python train.py dpo_beta
+python evaluate.py dpo_beta
+```
+
+GRPO и сравнение на dev:
+
+```bash
+python train.py grpo
+python evaluate.py grpo
+for name in dpo dpo_beta grpo; do
+  python score.py --pred "dev_answers_$name.jsonl" --ref data/dev.jsonl --base dev_answers_base.jsonl
+done
+```
+
+Тестовые ответы:
+
+```bash
+python predict.py --adapter none --input data/test_inputs.jsonl --output test_answers_base.jsonl
+python predict.py --adapter dpo --input data/test_inputs.jsonl --output test_answers_dpo.jsonl
+python predict.py --adapter grpo --input data/test_inputs.jsonl --output test_answers_grpo.jsonl
+```
+
+Вместо локальных папок адаптеров можно указать идентификатор на Hugging Face Hub. При смене сеанса сохраняйте пары `pairs.jsonl`, каталоги `dpo/`, `dpo_beta/`, `grpo/`, файлы статистики этапов `*.json`, ответы, `experiments.csv` и `reward_curve.png`. Для повторной оценки восстановите их в корне проекта. Данные и веса модели в Git не добавляйте.
