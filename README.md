@@ -12,7 +12,7 @@
 
 ## Проверка результатов без GPU
 
-Из корня репозитория в Python 3.10+ выполните команды ниже. Они загружают входные файлы курса и проверяют точность, парные изменения, формат и влияние ограничения длины. Пакеты для обучения не требуются.
+Из корня репозитория в Python 3.10+ выполните команды ниже. Они загружают входные файлы курса и проверяют точность, парные изменения и формат. Пакеты для обучения не требуются.
 
 ```bash
 mkdir -p data
@@ -21,6 +21,14 @@ for split in dev test_inputs; do
 done
 python analyze.py
 python score.py --pred dev_answers_dpo.jsonl --ref data/dev.jsonl --base dev_answers_base.jsonl
+```
+
+Для воспроизведения абляции на CPU после загрузки данных выполните команды ниже. Понадобится только словарь Qwen3.5 без весов модели. Скрипт сверяет SHA-256 архива перед чтением.
+
+```bash
+python -m pip install tokenizers==0.23.3 Brotli==1.2.0
+curl -fsSL https://registry.npmjs.org/@cyberlangke/tokkit-qwen/-/tokkit-qwen-1.11.0.tgz -o tokkit-qwen-1.11.0.tgz
+python analyze.py --tokenizer tokkit-qwen-1.11.0.tgz
 ```
 
 ## Загрузка готового адаптера DPO
