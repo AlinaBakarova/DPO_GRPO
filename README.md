@@ -87,3 +87,6 @@ python predict.py --adapter grpo --input data/test_inputs.jsonl --output test_an
 ```
 
 Вместо локальных папок адаптеров можно указать идентификатор на Hugging Face Hub. При смене сеанса сохраняйте пары `pairs.jsonl`, каталоги `dpo/`, `dpo_beta/`, `grpo/`, файлы статистики этапов `*.json`, ответы, `experiments.csv` и `reward_curve.png`. Для повторной оценки восстановите их в корне проекта. Данные и веса модели в Git не добавляйте.
+
+
+При выполнении работы использовался Codex для помощи в реализации кода и оформлении отчёта. Эксперименты с базовой моделью и DPO проводились в Google Colab на GPU Tesla T4
