@@ -4,7 +4,38 @@
 
 [Условие и исходный score.py](https://github.com/Dustin-RS/LLM_MIPT/tree/mipt_26f/homeworks/hw04_dpo_grpo)
 
-## Запуск
+## Сохранённые результаты
+
+[Отчёт](report.md) · [Метрики](experiments.csv) · [Релиз адаптера DPO](https://github.com/AlinaBakarova/DPO_GRPO/releases/tag/hw04-dpo)
+
+На dev получено 131/300 у базовой модели и 134/300 у DPO. Приложены полные ответы на dev и 1 319 тестовых ответов базовой модели. Файл `test_answers_dpo.jsonl` содержит **735 из 1 319** ответов. После исчерпания лимита GPU генерация прервалась. GRPO и дополнительный прогон с β = 0,3 не выполнены. В отчёте приведена абляция длины на сохранённых текстах.
+
+## Проверка результатов без GPU
+
+Из корня репозитория в Python 3.10+ выполните команды ниже. Они загружают входные файлы курса и проверяют точность, парные изменения, формат и влияние ограничения длины. Пакеты для обучения не требуются.
+
+```bash
+mkdir -p data
+for split in dev test_inputs; do
+  curl -fsSL "https://raw.githubusercontent.com/Dustin-RS/LLM_MIPT/mipt_26f/homeworks/hw04_dpo_grpo/data/$split.jsonl" -o "data/$split.jsonl"
+done
+python analyze.py
+python score.py --pred dev_answers_dpo.jsonl --ref data/dev.jsonl --base dev_answers_base.jsonl
+```
+
+## Загрузка готового адаптера DPO
+
+В архиве релиза находятся только веса LoRA и конфигурация. Для генерации установите зависимости из requirements.txt и выполните следующую команду в чистой копии проекта. Для сохранения имеющихся ответов результат записывается в отдельный файл.
+
+```bash
+curl -fsSL https://github.com/AlinaBakarova/DPO_GRPO/archive/refs/tags/hw04-dpo.zip -o dpo.zip
+unzip -j dpo.zip '*.json' '*.safetensors' -d dpo
+python predict.py --adapter dpo --input data/test_inputs.jsonl --output reproduced_dpo.jsonl
+```
+
+## Полный запуск с обучением
+
+Команды ниже предназначены для нового эксперимента и перезаписывают файлы ответов. Для сохранения исходных результатов используйте отдельный каталог.
 
 [Открыть в Google Colab](https://colab.research.google.com/github/AlinaBakarova/DPO_GRPO/blob/hw04-dpo-grpo/hw04.ipynb). Выберите T4 GPU, нажмите «Выполнить все» и подключите Google Диск. При смене сеанса повторите запуск. Завершённые этапы сохраняются в `Мой диск/DPO_GRPO_hw04/fc8b900`. В конце там появится `results.zip` с результатами и двумя адаптерами. Ниже приведены команды для ручного запуска.
 
